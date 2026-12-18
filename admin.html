@@ -1,0 +1,2274 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src *; frame-src https://*.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'none'; form-action 'none';">
+<meta name="referrer" content="no-referrer">
+<title>灵符 · Admin Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Noto+Serif+SC:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #070a0f;
+  --bg2: #0b1017;
+  --panel: rgba(17, 23, 32, 0.72);
+  --panel-solid: #0f151e;
+  --panel-hover: rgba(24, 32, 44, 0.85);
+  --border: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(212, 175, 55, 0.28);
+  --gold: #d4af37;
+  --gold-soft: #e8c87a;
+  --jade: #7ec8b0;
+  --text: #e8e3d8;
+  --muted: #8a8375;
+  --danger: #d97676;
+  --blue: #6ea8e8;
+  --radius: 14px;
+  --sidebar-w: 248px;
+  --spring: cubic-bezier(.34,1.56,.64,1);
+  --ease: cubic-bezier(.22,1,.36,1);
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; min-height: 100%;
+  background: var(--bg); color: var(--text);
+  font-family: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 14px;
+  -webkit-tap-highlight-color: transparent;
+}
+body { overflow-x: hidden; }
+button, input, textarea, select { font-family: inherit; }
+button { cursor: pointer; }
+a { color: var(--gold-soft); }
+.bg-layer {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(900px 600px at 88% -10%, rgba(212,175,55,0.10), transparent 60%),
+    radial-gradient(700px 500px at -10% 100%, rgba(126,200,176,0.07), transparent 60%),
+    linear-gradient(180deg, #070a0f, #090d13 60%, #070a0f);
+}
+.bg-grid {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 25%, #000 25%, transparent 80%);
+  mask-image: radial-gradient(ellipse at 50% 25%, #000 25%, transparent 80%);
+}
+.hidden { display: none !important; }
+.muted { color: var(--muted); }
+.mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.92em; }
+.nowrap { white-space: nowrap; }
+
+.login-view {
+  position: relative; z-index: 1;
+  min-height: 100vh; display: grid; place-items: center; padding: 24px;
+}
+.login-card {
+  width: min(440px, 100%); padding: 36px 32px 28px; position: relative; overflow: hidden;
+}
+.login-glow {
+  position: absolute; left: -20%; right: -20%; top: -120px; height: 240px;
+  background: radial-gradient(ellipse at center, rgba(212,175,55,0.20), transparent 70%);
+  pointer-events: none;
+}
+.login-brand { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; position: relative; }
+.seal-big {
+  width: 54px; height: 54px; flex-shrink: 0;
+  border: 2px solid var(--gold); color: var(--gold);
+  display: grid; place-items: center;
+  font-family: "Noto Serif SC", serif; font-size: 25px; font-weight: 700;
+  transform: rotate(-5deg); border-radius: 6px;
+  box-shadow: 0 0 26px rgba(212,175,55,0.25);
+}
+.login-brand h1 {
+  margin: 0; font-family: "Cormorant Garamond", serif;
+  font-size: 27px; font-weight: 600; letter-spacing: 0.06em;
+  color: var(--gold-soft); line-height: 1.1;
+}
+.login-brand h1 span {
+  font-family: "Be Vietnam Pro", sans-serif; font-size: 11px;
+  font-weight: 600; letter-spacing: 0.28em; color: var(--muted);
+  vertical-align: middle; margin-left: 4px;
+}
+.login-brand p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+.login-msg { min-height: 18px; margin-top: 12px; font-size: 12px; color: var(--danger); text-align: center; }
+.login-foot { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 11px; color: var(--muted); text-align: center; }
+
+.field { margin-bottom: 15px; }
+.field label {
+  display: block; font-size: 11px; letter-spacing: 0.14em;
+  color: var(--muted); text-transform: uppercase; margin-bottom: 7px; font-weight: 500;
+}
+.input, .textarea, select.input {
+  width: 100%; padding: 11px 13px;
+  background: rgba(0, 0, 0, 0.38); border: 1px solid var(--border);
+  border-radius: 9px; color: var(--text); font-size: 14px; outline: none;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.input.sm { padding: 8px 11px; font-size: 13px; }
+.input:focus, .textarea:focus {
+  border-color: var(--gold); background: rgba(0, 0, 0, 0.5);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.12);
+}
+.input::placeholder, .textarea::placeholder { color: rgba(138, 131, 117, 0.55); }
+.textarea { resize: vertical; min-height: 110px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.6; }
+.input-row { display: flex; gap: 8px; }
+.input-row .input { flex: 1; min-width: 0; }
+.hint { margin: 7px 0 0; font-size: 11px; color: var(--muted); line-height: 1.55; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 10px 16px; border-radius: 9px;
+  border: 1px solid var(--border); background: rgba(255, 255, 255, 0.035);
+  color: var(--text); font-size: 13px; font-weight: 500;
+  transition: transform .18s var(--spring), border-color .2s, background .2s, box-shadow .25s, color .2s;
+  white-space: nowrap; overflow: hidden; position: relative;
+}
+.btn:hover:not(:disabled) { border-color: var(--border-strong); background: rgba(255,255,255,0.07); transform: translateY(-1px); }
+.btn:active:not(:disabled) { transform: scale(0.97); transition-duration: .06s; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn.primary {
+  background: linear-gradient(180deg, rgba(212,175,55,0.28), rgba(212,175,55,0.12));
+  border-color: var(--gold); color: var(--gold-soft);
+}
+.btn.primary:hover:not(:disabled) { box-shadow: 0 0 24px rgba(212,175,55,0.26); background: linear-gradient(180deg, rgba(212,175,55,0.38), rgba(212,175,55,0.16)); }
+.btn.danger { border-color: rgba(217,118,118,0.45); color: var(--danger); background: rgba(217,118,118,0.06); }
+.btn.danger:hover:not(:disabled) { border-color: var(--danger); background: rgba(217,118,118,0.12); box-shadow: 0 0 18px rgba(217,118,118,0.18); }
+.btn.ghost { background: transparent; }
+.btn.sm { padding: 7px 12px; font-size: 12px; border-radius: 8px; }
+.btn.xs { padding: 5px 10px; font-size: 11px; border-radius: 7px; }
+.btn.block { width: 100%; }
+.btn .ripple {
+  position: absolute; border-radius: 50%;
+  background: rgba(232,200,122,0.25); transform: scale(0); pointer-events: none;
+  animation: ripple .5s ease-out forwards;
+}
+@keyframes ripple { to { transform: scale(2.5); opacity: 0; } }
+
+.icon-btn {
+  width: 34px; height: 34px; flex-shrink: 0;
+  display: grid; place-items: center; border-radius: 9px;
+  border: 1px solid var(--border); background: rgba(255,255,255,0.03);
+  color: var(--muted); font-size: 15px; line-height: 1; transition: all .2s;
+}
+.icon-btn:hover { color: var(--gold-soft); border-color: var(--border-strong); transform: translateY(-1px); }
+.icon-btn:active { transform: scale(0.94); }
+.icon-btn.sm { width: 28px; height: 28px; font-size: 12px; border-radius: 7px; }
+.icon-btn.danger:hover { color: var(--danger); border-color: var(--danger); }
+
+.card {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: var(--radius); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 18px 20px 0; }
+.card-head h3 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 0.02em; }
+.card-sub { margin: 4px 0 0; font-size: 11.5px; color: var(--muted); }
+
+.app { position: relative; z-index: 1; display: flex; min-height: 100vh; }
+.sidebar {
+  width: var(--sidebar-w); flex-shrink: 0;
+  height: 100vh; position: sticky; top: 0;
+  display: flex; flex-direction: column; padding: 20px 14px 16px;
+  background: linear-gradient(180deg, rgba(13,18,25,0.94), rgba(9,13,19,0.97));
+  border-right: 1px solid var(--border); backdrop-filter: blur(16px); z-index: 78;
+}
+.brand { display: flex; align-items: center; gap: 11px; padding: 2px 8px 18px; }
+.seal {
+  width: 36px; height: 36px; flex-shrink: 0;
+  border: 1.5px solid var(--gold); color: var(--gold);
+  display: grid; place-items: center;
+  font-family: "Noto Serif SC", serif; font-size: 18px; font-weight: 700;
+  transform: rotate(-5deg); border-radius: 4px;
+}
+.brand-name { font-family: "Cormorant Garamond", serif; font-size: 21px; font-weight: 700; color: var(--gold-soft); line-height: 1; }
+.brand-sub { font-size: 9px; letter-spacing: 0.24em; color: var(--muted); margin-top: 3px; font-weight: 600; }
+.nav { display: flex; flex-direction: column; gap: 3px; flex: 1; overflow-y: auto; padding-top: 6px; }
+.nav-item {
+  display: flex; align-items: center; gap: 11px;
+  padding: 10px 12px; border-radius: 9px; background: transparent; border: 0;
+  color: var(--muted); font-size: 13px; font-weight: 500; text-align: left; width: 100%;
+  border-left: 2px solid transparent; transition: background .2s, color .2s, border-color .2s; position: relative;
+}
+.nav-item svg { flex-shrink: 0; opacity: 0.85; }
+.nav-item:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+.nav-item.active {
+  color: var(--gold-soft);
+  background: linear-gradient(90deg, rgba(212,175,55,0.14), rgba(212,175,55,0.02));
+  border-left-color: var(--gold);
+}
+.nav-badge {
+  margin-left: auto; font-style: normal; font-size: 10px; padding: 2px 7px; border-radius: 99px;
+  background: rgba(212,175,55,0.14); color: var(--gold-soft); font-weight: 600;
+}
+.sidebar-foot { border-top: 1px solid var(--border); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+.admin-chip { display: flex; align-items: center; gap: 10px; padding: 0 4px; }
+.admin-meta { min-width: 0; }
+.admin-email { font-size: 12px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.admin-role { font-size: 10px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2px; }
+
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.topbar {
+  position: sticky; top: 0; z-index: 50; height: 64px;
+  display: flex; align-items: center; gap: 12px; padding: 0 24px;
+  background: rgba(7, 10, 15, 0.82); backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+.page-title { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap; }
+.topbar-search { position: relative; flex: 1; max-width: 340px; margin-left: 10px; }
+.topbar-search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.topbar-search input {
+  width: 100%; padding: 9px 12px 9px 34px; background: rgba(0,0,0,0.34);
+  border: 1px solid var(--border); border-radius: 9px; color: var(--text);
+  font-size: 12.5px; outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.topbar-search input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212,175,55,0.1); }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 9px; }
+.pills { display: flex; gap: 6px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 99px;
+  background: rgba(255,255,255,0.035); border: 1px solid var(--border);
+  font-size: 10.5px; color: var(--muted); letter-spacing: 0.02em;
+}
+.pill .dot { width: 6px; height: 6px; border-radius: 50%; background: #666; flex-shrink: 0; }
+.pill.ok .dot { background: var(--jade); box-shadow: 0 0 8px var(--jade); }
+.pill.err .dot { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+.pill.ok { color: var(--text); }
+
+.content { padding: 24px; max-width: 1400px; width: 100%; margin: 0 auto; flex: 1; }
+.view { animation: viewIn .28s var(--ease); }
+@keyframes viewIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.only-mobile { display: none; }
+.avatar {
+  width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+  display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff; letter-spacing: 0.02em;
+}
+.avatar.sm { width: 30px; height: 30px; font-size: 11px; }
+
+.view-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+.view-title { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: 0.01em; }
+.view-sub { margin: 5px 0 0; font-size: 12px; color: var(--muted); }
+.view-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.filter-group { display: flex; gap: 6px; }
+.chip {
+  padding: 6px 12px; border-radius: 99px; border: 1px solid var(--border);
+  background: transparent; color: var(--muted); font-size: 11.5px; font-weight: 500; transition: all .2s;
+}
+.chip:hover { color: var(--text); border-color: var(--border-strong); }
+.chip.active { color: var(--gold-soft); border-color: var(--gold); background: rgba(212,175,55,0.12); }
+.banner {
+  padding: 12px 16px; border-radius: 10px; font-size: 12.5px; line-height: 1.6; margin-bottom: 14px;
+  border: 1px solid var(--border); background: rgba(255,255,255,0.03);
+}
+.banner.danger { border-color: rgba(217,118,118,0.4); background: rgba(217,118,118,0.08); color: #f0b0b0; }
+.banner code {
+  font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11.5px;
+  background: rgba(0,0,0,0.3); padding: 1px 5px; border-radius: 4px; color: var(--gold-soft);
+}
+
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 18px; }
+.stat-grid.three { grid-template-columns: repeat(3, 1fr); }
+.stat {
+  padding: 18px 20px; position: relative; overflow: hidden;
+  transition: transform .25s var(--spring), border-color .25s, box-shadow .25s;
+}
+.stat:hover { transform: translateY(-2px); border-color: var(--border-strong); box-shadow: 0 10px 30px rgba(0,0,0,0.35); }
+.stat .ico {
+  width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+  background: rgba(212,175,55,0.12); color: var(--gold-soft); margin-bottom: 13px;
+}
+.stat .label { font-size: 11.5px; color: var(--muted); letter-spacing: 0.04em; }
+.stat .value {
+  font-family: "Cormorant Garamond", serif; font-size: 38px; font-weight: 600;
+  line-height: 1.05; margin: 4px 0 2px; color: var(--text); font-variant-numeric: tabular-nums;
+}
+.stat .sub { font-size: 11px; color: var(--muted); }
+.stat .spark { position: absolute; right: 14px; top: 16px; opacity: 0.85; }
+.stat .spark svg { display: block; }
+
+.dash-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 18px; margin-bottom: 18px; }
+.dash-grid.two { grid-template-columns: 1fr 1fr; }
+.chart-card { padding-bottom: 18px; }
+#userChart { padding: 8px 12px 0; }
+#userChart svg { display: block; width: 100%; height: auto; }
+.health-card { padding-bottom: 14px; }
+.health-row { display: flex; align-items: center; gap: 11px; padding: 12px 20px; border-top: 1px solid rgba(255,255,255,0.04); }
+.health-row:first-child { border-top: 0; margin-top: 8px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #555; flex-shrink: 0; }
+.dot.ok { background: var(--jade); box-shadow: 0 0 10px var(--jade); }
+.dot.err { background: var(--danger); box-shadow: 0 0 10px var(--danger); }
+.health-info { flex: 1; min-width: 0; }
+.health-name { font-size: 13px; font-weight: 500; }
+.health-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.health-status { font-size: 11px; color: var(--muted); text-align: right; }
+.health-status.ok { color: var(--jade); }
+.health-status.err { color: var(--danger); }
+
+.mini-row {
+  display: flex; align-items: center; gap: 11px; padding: 11px 20px;
+  border-top: 1px solid rgba(255,255,255,0.04); transition: background .15s;
+}
+.mini-row:hover { background: rgba(255,255,255,0.025); }
+.mini-row[data-uid] { cursor: pointer; }
+.mini-info { flex: 1; min-width: 0; }
+.mini-title { font-size: 12.5px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-sub { font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-meta { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.card > .mini-row:first-of-type { margin-top: 6px; }
+
+.table-card { overflow: hidden; }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead th {
+  text-align: left; padding: 12px 16px; font-size: 10.5px; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+  background: rgba(255,255,255,0.025); border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+tbody td { padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.045); vertical-align: middle; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr { transition: background .15s; }
+tbody tr:hover { background: rgba(255,255,255,0.025); }
+.user-cell { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.user-email { font-size: 13px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
+.user-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.td-actions { text-align: right; white-space: nowrap; }
+.td-actions .btn { margin-left: 5px; }
+.loading-cell, .empty-cell { padding: 40px 20px; text-align: center; color: var(--muted); font-size: 12.5px; }
+.empty { padding: 44px 20px; text-align: center; color: var(--muted); }
+.empty.sm { padding: 26px 16px; font-size: 12px; }
+.empty-ico { font-size: 28px; opacity: 0.5; margin-bottom: 8px; }
+.empty-title { font-size: 13.5px; color: var(--text); margin-bottom: 4px; }
+.empty-sub { font-size: 12px; color: var(--muted); }
+
+.log-badge {
+  display: inline-block; padding: 3px 8px; border-radius: 6px;
+  font-size: 10.5px; font-weight: 600; letter-spacing: 0.02em;
+  background: rgba(255,255,255,0.06); color: var(--muted); white-space: nowrap;
+}
+.log-badge.ok { background: rgba(126,200,176,0.14); color: var(--jade); }
+.log-badge.danger { background: rgba(217,118,118,0.14); color: var(--danger); }
+.log-badge.warn { background: rgba(212,175,55,0.14); color: var(--gold-soft); }
+.log-detail { max-width: 340px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-size: 12px; }
+
+.settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.settings-card { padding-bottom: 18px; }
+.settings-card.span-2 { grid-column: 1 / -1; }
+.settings-card .card-head { margin-bottom: 6px; }
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 14px 20px 0; }
+.info-item { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.info-item span { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+.info-item strong { font-size: 12.5px; font-weight: 500; color: var(--text); word-break: break-word; overflow-wrap: anywhere; }
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 20px; }
+.settings-card .textarea { margin: 8px 20px 0; width: calc(100% - 40px); }
+.settings-card .row-between { margin-top: 12px; }
+.bulk-result { padding: 4px 20px 0; display: flex; flex-direction: column; gap: 4px; max-height: 180px; overflow-y: auto; }
+.bulk-line { font-size: 12px; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.bulk-line.ok { color: var(--jade); }
+.bulk-line.err { color: var(--danger); }
+.rules-block { margin: 12px 20px 0; }
+.rules-head {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 11.5px; color: var(--muted); letter-spacing: 0.08em;
+  text-transform: uppercase; margin-bottom: 6px;
+}
+.rules-block pre {
+  margin: 0; padding: 14px; border-radius: 10px; background: rgba(0,0,0,0.35);
+  border: 1px solid var(--border); font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 11.5px; line-height: 1.65; color: #cbd5e1;
+  overflow-x: auto; max-height: 240px; white-space: pre;
+  user-select: text; -webkit-user-select: text;
+}
+
+#backdrop {
+  position: fixed; inset: 0; z-index: 65; background: rgba(3, 5, 8, 0.62);
+  backdrop-filter: blur(3px); opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s;
+}
+#backdrop.show { opacity: 1; visibility: visible; }
+.drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 72;
+  width: min(460px, 100vw); background: linear-gradient(180deg, #0f151e, #0b1017);
+  border-left: 1px solid var(--border); transform: translateX(105%);
+  transition: transform .36s var(--ease); display: flex; flex-direction: column;
+  box-shadow: -20px 0 60px rgba(0,0,0,0.6);
+}
+.drawer.show { transform: none; }
+.drawer-head { display: flex; align-items: center; gap: 12px; padding: 18px 20px; border-bottom: 1px solid var(--border); }
+.drawer-head-meta { flex: 1; min-width: 0; }
+.drawer-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drawer-sub { font-size: 11px; color: var(--muted); margin-top: 3px; font-family: ui-monospace, Menlo, Consolas, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drawer-body { padding: 18px 20px 28px; overflow-y: auto; flex: 1; }
+.drawer-section { margin-bottom: 22px; }
+.section-title { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); margin-bottom: 10px; font-weight: 600; }
+.drawer-section .info-grid { padding: 0; grid-template-columns: 1fr 1fr; }
+.file-list { display: flex; flex-direction: column; gap: 7px; }
+.file-row {
+  display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 9px;
+  background: rgba(0,0,0,0.26); border: 1px solid var(--border);
+}
+.file-ico { color: var(--gold-soft); flex-shrink: 0; }
+.file-info { flex: 1; min-width: 0; }
+.file-name { font-size: 12px; font-family: ui-monospace, Menlo, Consolas, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-meta { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+.file-actions { display: flex; gap: 5px; }
+.drawer-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.drawer-actions .input.sm { flex: 1; min-width: 150px; }
+
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 85; background: rgba(4, 7, 11, 0.72);
+  backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center;
+  padding: 20px; opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s;
+}
+.modal-overlay.show { opacity: 1; visibility: visible; }
+.modal {
+  width: min(460px, 100%); background: linear-gradient(180deg, #10161f, #0b1017);
+  border: 1px solid var(--border-strong); border-radius: 16px; padding: 24px;
+  box-shadow: 0 28px 70px rgba(0,0,0,0.75); transform: translateY(16px) scale(.97);
+  opacity: 0; transition: transform .34s var(--spring), opacity .25s;
+  max-height: 92vh; overflow-y: auto;
+}
+.modal-overlay.show .modal { transform: none; opacity: 1; }
+.modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.modal-head h3 { margin: 0; font-size: 17px; font-weight: 600; color: var(--gold-soft); letter-spacing: 0.02em; }
+.modal-msg { min-height: 18px; margin-top: 10px; font-size: 12px; color: var(--danger); }
+.modal-actions { display: flex; gap: 10px; margin-top: 18px; }
+.modal-actions .btn { flex: 1; }
+.create-result {
+  margin-top: 16px; padding: 14px; border-radius: 10px;
+  background: rgba(126,200,176,0.08); border: 1px solid rgba(126,200,176,0.28);
+}
+.result-title { font-size: 12px; font-weight: 600; color: var(--jade); margin-bottom: 10px; letter-spacing: 0.04em; }
+.result-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 12px; border-top: 1px solid rgba(255,255,255,0.05); }
+.result-row span { width: 84px; flex-shrink: 0; color: var(--muted); font-size: 11px; }
+.result-row strong { flex: 1; min-width: 0; word-break: break-all; }
+.result-note { margin-top: 10px; font-size: 11px; color: var(--muted); line-height: 1.55; }
+.confirm-modal { width: min(420px, 100%); }
+.confirm-ico {
+  width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+  margin-bottom: 14px; font-size: 20px; font-weight: 700;
+  background: rgba(212,175,55,0.12); color: var(--gold-soft);
+}
+.confirm-ico.danger { background: rgba(217,118,118,0.14); color: var(--danger); }
+.confirm-modal h3 { margin: 0 0 8px; font-size: 16px; font-weight: 600; }
+.confirm-modal p { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.65; }
+
+#toasts { position: fixed; right: 20px; bottom: 20px; z-index: 100; display: flex; flex-direction: column; gap: 9px; align-items: flex-end; pointer-events: none; }
+.toast {
+  pointer-events: auto; background: #111823; border: 1px solid var(--border);
+  border-left: 3px solid var(--gold); padding: 11px 16px; border-radius: 10px;
+  font-size: 12.5px; color: var(--text); box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  animation: toastIn .3s var(--spring); max-width: min(360px, 86vw); line-height: 1.5;
+}
+.toast.ok { border-left-color: var(--jade); }
+.toast.err { border-left-color: var(--danger); }
+.toast.info { border-left-color: var(--gold); }
+@keyframes toastIn { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 1100px) {
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .stat-grid.three { grid-template-columns: repeat(2, 1fr); }
+  .dash-grid { grid-template-columns: 1fr; }
+  .dash-grid.two { grid-template-columns: 1fr; }
+  .settings-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 960px) {
+  .sidebar { position: fixed; left: 0; top: 0; bottom: 0; transform: translateX(-105%); transition: transform .32s var(--ease); }
+  .sidebar.open { transform: none; }
+  .only-mobile { display: grid; }
+  .content { padding: 18px 16px; }
+  .topbar { padding: 0 14px; }
+  .pills { display: none; }
+  .topbar-search { margin-left: 0; max-width: none; }
+}
+@media (max-width: 640px) {
+  .stat-grid, .stat-grid.three { grid-template-columns: 1fr; }
+  .view-head { flex-direction: column; align-items: stretch; }
+  .view-actions { justify-content: flex-start; }
+  .user-email { max-width: 160px; }
+  .settings-card .textarea { margin: 8px 14px 0; width: calc(100% - 28px); }
+  .row-between { padding: 0 14px; }
+  .card-head { padding: 16px 14px 0; }
+  .info-grid { padding: 12px 14px 0; }
+  .rules-block { margin: 12px 14px 0; }
+  .drawer-body { padding: 16px 14px 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-layer"></div>
+<div class="bg-grid"></div>
+
+<section id="loginView" class="login-view">
+  <div class="login-card card">
+    <div class="login-glow"></div>
+    <div class="login-brand">
+      <div class="seal-big">符</div>
+      <div>
+        <h1>灵符 <span>ADMIN</span></h1>
+        <p>Bảng điều khiển quản trị Vault</p>
+      </div>
+    </div>
+    <form id="loginForm" autocomplete="off">
+      <div class="field">
+        <label for="loginEmail">Email quản trị</label>
+        <input id="loginEmail" class="input" type="email" placeholder="admin@example.com" required>
+      </div>
+      <div class="field">
+        <label for="loginPass">Mật khẩu</label>
+        <input id="loginPass" class="input" type="password" placeholder="••••••••" required>
+      </div>
+      <button class="btn primary block" id="loginBtn" type="submit">Đăng nhập</button>
+      <div class="login-msg" id="loginMsg"></div>
+    </form>
+    <div class="login-foot">Chỉ tài khoản có trong danh sách admin mới truy cập được trang này.</div>
+  </div>
+</section>
+
+<div id="app" class="app hidden">
+  <div id="backdrop"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="seal">符</div>
+      <div>
+        <div class="brand-name">灵符</div>
+        <div class="brand-sub">ADMIN CONSOLE</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <button class="nav-item active" data-view="dashboard">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Dashboard</span>
+      </button>
+      <button class="nav-item" data-view="users">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Người dùng</span>
+        <em class="nav-badge" id="navUsersCount">0</em>
+      </button>
+      <button class="nav-item" data-view="storage">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span>Lưu trữ &amp; Tệp</span>
+      </button>
+      <button class="nav-item" data-view="logs">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>
+        <span>Nhật ký</span>
+      </button>
+      <button class="nav-item" data-view="settings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.09a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Cài đặt</span>
+      </button>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="admin-chip">
+        <div class="avatar sm" id="adminAvatar">A</div>
+        <div class="admin-meta">
+          <div class="admin-email" id="adminEmailLabel">—</div>
+          <div class="admin-role">Quản trị viên</div>
+        </div>
+      </div>
+      <button class="btn ghost sm block" id="logoutBtn">Đăng xuất</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn only-mobile" id="menuBtn" aria-label="Menu">☰</button>
+      <h2 class="page-title" id="pageTitle">Dashboard</h2>
+      <div class="topbar-search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="globalSearch" type="text" placeholder="Tìm người dùng theo email hoặc UID...">
+      </div>
+      <div class="topbar-right">
+        <div class="pills">
+          <span class="pill idle" id="pillFirestore"><i class="dot"></i>Firestore</span>
+          <span class="pill idle" id="pillStorage"><i class="dot"></i>R2 Worker</span>
+          <span class="pill idle" id="pillAuth"><i class="dot"></i>Auth</span>
+        </div>
+        <button class="icon-btn" id="refreshBtn" title="Tải lại dữ liệu">⟳</button>
+        <div class="avatar sm" id="topAvatar">A</div>
+      </div>
+    </header>
+
+    <main class="content">
+      <section class="view" id="view-dashboard">
+        <div class="stat-grid" id="statGrid"></div>
+        <div class="dash-grid">
+          <div class="card chart-card">
+            <div class="card-head">
+              <div>
+                <h3>Người dùng mới · 7 ngày</h3>
+                <p class="card-sub" id="chartSub">—</p>
+              </div>
+            </div>
+            <div id="userChart"></div>
+          </div>
+          <div class="card health-card">
+            <div class="card-head">
+              <div>
+                <h3>Trạng thái hệ thống</h3>
+                <p class="card-sub">Kiểm tra kết nối dịch vụ</p>
+              </div>
+              <button class="btn ghost xs" id="healthRefreshBtn">Kiểm tra</button>
+            </div>
+            <div id="healthList"></div>
+          </div>
+        </div>
+        <div class="dash-grid two">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Người dùng gần đây</h3>
+                <p class="card-sub">5 tài khoản mới nhất</p>
+              </div>
+              <button class="btn ghost xs" data-goto="users">Xem tất cả</button>
+            </div>
+            <div id="recentUsers"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Nhật ký gần đây</h3>
+                <p class="card-sub">5 hoạt động mới nhất</p>
+              </div>
+              <button class="btn ghost xs" data-goto="logs">Xem tất cả</button>
+            </div>
+            <div id="recentLogs"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view hidden" id="view-users">
+        <div class="view-head">
+          <div>
+            <h3 class="view-title">Người dùng</h3>
+            <p class="view-sub" id="usersSub">—</p>
+          </div>
+          <div class="view-actions">
+            <button class="btn ghost" id="exportUsersBtn">Xuất CSV</button>
+            <button class="btn ghost" id="refreshUsersBtn">Tải lại</button>
+            <button class="btn primary" id="openCreateBtn">+ Tạo người dùng</button>
+          </div>
+        </div>
+        <div id="usersErrorBanner" class="banner danger hidden"></div>
+        <div class="toolbar">
+          <div class="filter-group">
+            <button class="chip active" data-filter="all">Tất cả</button>
+            <button class="chip" data-filter="withfiles">Có tệp</button>
+            <button class="chip" data-filter="empty">Không có tệp</button>
+          </div>
+          <div class="toolbar-right"><span class="muted" id="usersCountLabel"></span></div>
+        </div>
+        <div class="card table-card">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Người dùng</th>
+                  <th>UID</th>
+                  <th>Vault</th>
+                  <th>Tệp trên R2</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="usersTbody"></tbody>
+            </table>
+          </div>
+          <div id="usersEmpty" class="empty hidden"></div>
+        </div>
+      </section>
+
+      <section class="view hidden" id="view-storage">
+        <div class="view-head">
+          <div>
+            <h3 class="view-title">Lưu trữ &amp; Tệp</h3>
+            <p class="view-sub">Tệp đã mã hoá AES-256-GCM trên Cloudflare R2 — admin không giải mã được nội dung</p>
+          </div>
+          <div class="view-actions">
+            <button class="btn ghost" id="refreshStorageBtn">Quét lại R2</button>
+          </div>
+        </div>
+        <div id="storageErrorBanner" class="banner danger hidden"></div>
+        <div id="storageHint" class="hidden"></div>
+        <div class="stat-grid three" id="storageStats"></div>
+        <div class="card table-card">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Người dùng</th>
+                  <th>Số tệp</th>
+                  <th>Dung lượng</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="storageTbody"></tbody>
+            </table>
+          </div>
+          <div id="storageEmpty" class="empty hidden"></div>
+        </div>
+        <div id="orphanWrap" class="hidden" style="margin-top:18px;"></div>
+      </section>
+
+      <section class="view hidden" id="view-logs">
+        <div class="view-head">
+          <div>
+            <h3 class="view-title">Nhật ký quản trị</h3>
+            <p class="view-sub" id="logsSub">Các hành động được ghi lại tự động</p>
+          </div>
+          <div class="view-actions">
+            <select class="input sm" id="logActionFilter" style="width:auto;">
+              <option value="all">Tất cả hành động</option>
+              <option value="create_user">Tạo người dùng</option>
+              <option value="bulk_create">Tạo hàng loạt</option>
+              <option value="delete_vault">Xoá vault</option>
+              <option value="delete_file">Xoá tệp</option>
+              <option value="reset_password">Reset mật khẩu</option>
+              <option value="export_users">Xuất dữ liệu</option>
+              <option value="clear_logs">Xoá nhật ký</option>
+            </select>
+            <button class="btn ghost" id="refreshLogsBtn">Tải lại</button>
+            <button class="btn danger" id="clearLogsBtn">Xoá nhật ký</button>
+          </div>
+        </div>
+        <div id="logsNotice" class="banner hidden"></div>
+        <div class="card table-card">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Thời gian</th>
+                  <th>Hành động</th>
+                  <th>Đối tượng</th>
+                  <th>Chi tiết</th>
+                  <th>Bởi</th>
+                </tr>
+              </thead>
+              <tbody id="logsTbody"></tbody>
+            </table>
+          </div>
+          <div id="logsEmpty" class="empty hidden"></div>
+        </div>
+      </section>
+
+      <section class="view hidden" id="view-settings">
+        <div class="view-head">
+          <div>
+            <h3 class="view-title">Cài đặt quản trị</h3>
+            <p class="view-sub">Thông tin hệ thống, kiểm tra kết nối và công cụ nâng cao</p>
+          </div>
+        </div>
+        <div class="settings-grid">
+          <div class="card settings-card">
+            <div class="card-head"><div><h3>Thông tin hệ thống</h3></div></div>
+            <div class="info-grid" id="sysInfo"></div>
+          </div>
+          <div class="card settings-card">
+            <div class="card-head">
+              <div><h3>Kiểm tra kết nối</h3><p class="card-sub">Firestore &amp; R2 Worker</p></div>
+              <button class="btn ghost xs" id="settingsHealthRefresh">Kiểm tra</button>
+            </div>
+            <div id="settingsHealth"></div>
+          </div>
+          <div class="card settings-card span-2">
+            <div class="card-head">
+              <div><h3>Tạo tài khoản hàng loạt</h3><p class="card-sub">Mỗi dòng: email,mật khẩu</p></div>
+            </div>
+            <textarea id="bulkInput" class="textarea" placeholder="user1@example.com,Passw0rd123&#10;user2@example.com,Passw0rd456"></textarea>
+            <div class="row-between">
+              <span class="muted" id="bulkStatus"></span>
+              <button class="btn primary sm" id="bulkBtn">Tạo hàng loạt</button>
+            </div>
+            <div class="bulk-result" id="bulkResult"></div>
+          </div>
+          <div class="card settings-card span-2">
+            <div class="card-head">
+              <div>
+                <h3>Quyền truy cập &amp; CORS</h3>
+                <p class="card-sub">Dán Firestore Rules vào Firebase Console, cấu hình CORS cho bucket R2</p>
+              </div>
+            </div>
+            <div class="rules-block">
+              <div class="rules-head">
+                <span>Firestore Security Rules</span>
+                <button class="btn ghost xs" id="copyRulesFirestore">Copy</button>
+              </div>
+              <pre id="rulesFirestore"></pre>
+            </div>
+            <div class="rules-block">
+              <div class="rules-head">
+                <span>Cloudflare R2 CORS Policy</span>
+                <button class="btn ghost xs" id="copyRulesSupabase">Copy</button>
+              </div>
+              <pre id="rulesSupabase"></pre>
+            </div>
+          </div>
+          <div class="card settings-card span-2">
+            <div class="card-head">
+              <div><h3>Dữ liệu cục bộ</h3><p class="card-sub">Nhật ký fallback &amp; cache trên máy này</p></div>
+            </div>
+            <div class="row-between" style="padding-bottom:16px;">
+              <span class="muted" id="localInfo">—</span>
+              <button class="btn danger sm" id="clearLocalBtn">Xoá dữ liệu cục bộ</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<aside class="drawer" id="userDrawer">
+  <div class="drawer-head">
+    <div class="avatar" id="drawerAvatar">A</div>
+    <div class="drawer-head-meta">
+      <div class="drawer-title" id="drawerTitle">—</div>
+      <div class="drawer-sub" id="drawerSub">—</div>
+    </div>
+    <button class="icon-btn" id="drawerClose">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<div class="modal-overlay" id="createOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Tạo người dùng mới</h3>
+      <button class="icon-btn sm" id="createClose">✕</button>
+    </div>
+    <div class="field">
+      <label for="createEmail">Email</label>
+      <input id="createEmail" class="input" type="email" placeholder="user@example.com" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="createPass">Mật khẩu tạm</label>
+      <div class="input-row">
+        <input id="createPass" class="input" type="text" placeholder="tối thiểu 8 ký tự, có chữ + số" autocomplete="off">
+        <button class="btn ghost sm" id="genPassBtn">Tạo</button>
+        <button class="btn ghost sm" id="copyPassBtn">Copy</button>
+      </div>
+      <p class="hint">Người dùng dùng mật khẩu này để đăng nhập lần đầu và nên đổi ngay trong Cài đặt của web chính.</p>
+    </div>
+    <div class="modal-msg" id="createMsg"></div>
+    <div class="create-result hidden" id="createResult"></div>
+    <div class="modal-actions">
+      <button class="btn ghost" id="createCancel">Đóng</button>
+      <button class="btn primary" id="createSubmit">Tạo tài khoản</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="confirmOverlay">
+  <div class="modal confirm-modal">
+    <div class="confirm-ico" id="confirmIcon">!</div>
+    <h3 id="confirmTitle">Xác nhận</h3>
+    <p id="confirmMessage"></p>
+    <div class="modal-actions">
+      <button class="btn ghost" id="confirmCancel">Huỷ</button>
+      <button class="btn primary" id="confirmOk">Xác nhận</button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+"use strict";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBAHO3KnDtyGwvTnpeCa0nswI5E2YTgDoQ",
+  authDomain: "web2fadtszasa.firebaseapp.com",
+  projectId: "web2fadtszasa",
+  storageBucket: "web2fadtszasa.firebasestorage.app",
+  messagingSenderId: "761299141675",
+  appId: "1:761299141675:web:5f06a7f5ad8673bb5cd66e"
+};
+const ADMIN_EMAILS = ["hoangdz884@gmail.com"];
+const WORKER_URL = "https://vault-presign.hoangdz884.workers.dev";
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+let secondaryApp;
+try { secondaryApp = firebase.app("secondary"); }
+catch { secondaryApp = firebase.initializeApp(firebaseConfig, "secondary"); }
+const secondaryAuth = secondaryApp.auth();
+const secondaryDb = secondaryApp.firestore();
+
+const $ = (id) => document.getElementById(id);
+const qsAll = (sel) => Array.from(document.querySelectorAll(sel));
+
+function escapeHtml(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+function fmtDate(ts) {
+  if (!ts) return "—";
+  try { return new Date(ts).toLocaleString("vi-VN"); } catch { return "—"; }
+}
+function fmtTime(ts) {
+  if (!ts) return "—";
+  try { return new Date(ts).toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); } catch { return "—"; }
+}
+function fmtBytes(n) {
+  if (n === null || n === undefined) return "—";
+  if (n < 1024) return n + " B";
+  if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+  return (n / 1048576).toFixed(2) + " MB";
+}
+function shortUid(uid) {
+  if (!uid) return "—";
+  return uid.length > 10 ? uid.slice(0, 8) + "…" : uid;
+}
+function initials(str) {
+  const s = String(str || "").split("@")[0].replace(/[^a-zA-Z0-9]/g, "");
+  return (s.slice(0, 2) || "U").toUpperCase();
+}
+function avatarBg(str) {
+  let h = 0;
+  for (const ch of String(str || "u")) h = (h * 31 + ch.charCodeAt(0)) % 360;
+  return `linear-gradient(135deg, hsl(${h}, 42%, 30%), hsl(${(h + 40) % 360}, 42%, 18%))`;
+}
+function calcVaultSize(vault) {
+  if (!vault || !vault.ct) return 0;
+  return Math.floor(String(vault.ct).length * 3 / 4);
+}
+function downloadText(name, text, mime) {
+  const blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    } catch { return false; }
+  }
+}
+function randIndex(max) {
+  const arr = new Uint32Array(1);
+  crypto.getRandomValues(arr);
+  return arr[0] % max;
+}
+function genPassword(len = 16) {
+  const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+  const lower = "abcdefghijkmnopqrstuvwxyz";
+  const digits = "23456789";
+  const syms = "!@#$%&*?";
+  const all = upper + lower + digits + syms;
+  const pick = (s) => s[randIndex(s.length)];
+  const arr = [pick(upper), pick(lower), pick(digits), pick(syms)];
+  while (arr.length < len) arr.push(pick(all));
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = randIndex(i + 1);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr.join("");
+}
+
+function toast(msg, type = "info") {
+  const wrap = $("toasts");
+  const el = document.createElement("div");
+  el.className = "toast " + type;
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => {
+    el.style.transition = "opacity .25s, transform .25s";
+    el.style.opacity = "0";
+    el.style.transform = "translateY(8px) scale(.96)";
+    setTimeout(() => el.remove(), 260);
+  }, 2800);
+}
+
+let confirmResolver = null;
+function confirmDialog({ title, message, okText = "Xác nhận", danger = false }) {
+  return new Promise((resolve) => {
+    confirmResolver = resolve;
+    $("confirmTitle").textContent = title || "Xác nhận";
+    $("confirmMessage").textContent = message || "";
+    $("confirmOk").textContent = okText;
+    $("confirmOk").className = "btn " + (danger ? "danger" : "primary");
+    $("confirmIcon").className = "confirm-ico" + (danger ? " danger" : "");
+    $("confirmIcon").textContent = danger ? "!" : "?";
+    $("confirmOverlay").classList.add("show");
+  });
+}
+$("confirmOk").addEventListener("click", () => {
+  $("confirmOverlay").classList.remove("show");
+  if (confirmResolver) { confirmResolver(true); confirmResolver = null; }
+});
+$("confirmCancel").addEventListener("click", () => {
+  $("confirmOverlay").classList.remove("show");
+  if (confirmResolver) { confirmResolver(false); confirmResolver = null; }
+});
+
+const ICONS = {
+  users: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  trend: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>',
+  files: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+  disk: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>',
+  folder: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  file: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>'
+};
+
+const state = {
+  admin: null,
+  users: [],
+  usersError: null,
+  loadingUsers: false,
+  fileStats: {},
+  storageLoaded: false,
+  storageLoading: false,
+  storageError: null,
+  logs: [],
+  logsSource: "firestore",
+  logsError: null,
+  view: "dashboard",
+  search: "",
+  filter: "all",
+  logFilter: "all",
+  health: { firestore: null, storage: null, auth: null }
+};
+let drawerUid = null;
+
+async function workerCall(payload) {
+  const user = auth.currentUser;
+  if (!user) throw new Error("Chưa đăng nhập");
+  const idToken = await user.getIdToken();
+  const res = await fetch(WORKER_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ idToken, ...payload })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || ("Worker lỗi " + res.status));
+  return data;
+}
+
+const LOCAL_LOGS_KEY = "vault_admin_logs";
+function readLocalLogs() {
+  try {
+    const a = JSON.parse(localStorage.getItem(LOCAL_LOGS_KEY) || "[]");
+    return Array.isArray(a) ? a : [];
+  } catch { return []; }
+}
+function writeLocalLogs(arr) {
+  try { localStorage.setItem(LOCAL_LOGS_KEY, JSON.stringify(arr)); } catch {}
+}
+
+function logLabel(action) {
+  const map = {
+    create_user: "Tạo người dùng",
+    bulk_create: "Tạo hàng loạt",
+    delete_vault: "Xoá vault",
+    delete_file: "Xoá tệp",
+    reset_password: "Reset mật khẩu",
+    export_users: "Xuất dữ liệu",
+    clear_logs: "Xoá nhật ký"
+  };
+  return map[action] || action || "—";
+}
+function logClass(action) {
+  if (action === "create_user" || action === "bulk_create") return "ok";
+  if (action === "delete_vault" || action === "delete_file" || action === "clear_logs") return "danger";
+  if (action === "reset_password" || action === "export_users") return "warn";
+  return "";
+}
+
+async function loadLogs() {
+  try {
+    const snap = await db.collection("admin_logs").orderBy("ts", "desc").limit(200).get();
+    const arr = [];
+    snap.forEach((doc) => arr.push({ id: doc.id, _source: "firestore", ...(doc.data() || {}) }));
+    state.logs = arr;
+    state.logsSource = "firestore";
+    state.logsError = null;
+  } catch (e) {
+    state.logs = readLocalLogs();
+    state.logsSource = "local";
+    state.logsError = e.code === "permission-denied"
+      ? "Chưa có quyền đọc/ghi admin_logs trên Firestore — đang dùng nhật ký cục bộ."
+      : (e.message || "Lỗi tải nhật ký.");
+  }
+}
+
+async function addLog(action, target, detail) {
+  const entry = { ts: Date.now(), by: state.admin ? state.admin.email : "admin", action, target: target || "", detail: detail || "" };
+  try {
+    const ref = await db.collection("admin_logs").add(entry);
+    state.logs.unshift({ id: ref.id, _source: "firestore", ...entry });
+  } catch {
+    const localEntry = { id: "loc_" + Date.now(), _source: "local", ...entry };
+    const arr = readLocalLogs();
+    arr.unshift(localEntry);
+    writeLocalLogs(arr.slice(0, 200));
+    state.logs.unshift(localEntry);
+  }
+  if (state.logs.length > 200) state.logs.length = 200;
+  renderLogsTable();
+  renderDashboard();
+}
+
+async function loadUsers() {
+  state.loadingUsers = true;
+  try {
+    const snap = await db.collection("users").get();
+    const arr = [];
+    snap.forEach((doc) => {
+      const d = doc.data() || {};
+      arr.push({
+        uid: doc.id,
+        email: (d.email || "").toLowerCase(),
+        created: typeof d.created === "number" ? d.created : 0,
+        salt: d.salt || "",
+        vaultSize: calcVaultSize(d.vault)
+      });
+    });
+    arr.sort((a, b) => b.created - a.created);
+    state.users = arr;
+    state.usersError = null;
+  } catch (e) {
+    state.users = [];
+    state.usersError = e.code === "permission-denied"
+      ? "Firestore từ chối đọc collection users. Hãy dán Firestore Rules mới (trong tab Cài đặt) vào Firebase Console rồi Publish."
+      : (e.message || "Lỗi tải người dùng.");
+  } finally {
+    state.loadingUsers = false;
+  }
+}
+
+async function listUserFiles(uid) {
+  try {
+    const data = await workerCall({ action: "list", ownerUid: uid });
+    const files = (data.files || []).map((f) => ({
+      name: f.name,
+      size: f.size || 0,
+      created_at: f.lastModified || null,
+      path: uid + "/" + f.name
+    }));
+    return { files, error: null };
+  } catch (e) {
+    return { files: [], error: e.message || String(e) };
+  }
+}
+
+async function loadStorageStats() {
+  state.storageLoading = true;
+  state.storageError = null;
+  try {
+    if (!state.users.length) {
+      state.fileStats = {};
+      state.storageLoaded = true;
+      return;
+    }
+    const stats = {};
+    const userIds = state.users.map((u) => u.uid);
+    let idx = 0;
+    async function runner() {
+      while (idx < userIds.length) {
+        const i = idx++;
+        const uid = userIds[i];
+        const r = await listUserFiles(uid);
+        if (r.error) {
+          stats[uid] = { count: 0, totalSize: 0, files: [], error: r.error };
+        } else {
+          stats[uid] = {
+            count: r.files.length,
+            totalSize: r.files.reduce((s, x) => s + x.size, 0),
+            files: r.files
+          };
+        }
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(4, userIds.length) }, runner));
+    state.fileStats = stats;
+    state.storageLoaded = true;
+  } catch (e) {
+    state.storageError = e.message || String(e);
+    state.storageLoaded = true;
+  } finally {
+    state.storageLoading = false;
+  }
+}
+
+async function runHealthCheck(silent) {
+  if (!silent) toast("Đang kiểm tra kết nối...", "info");
+  let fsRes = { ok: false, ms: 0, error: "" };
+  const t0 = performance.now();
+  try {
+    await db.collection("users").limit(1).get();
+    fsRes = { ok: true, ms: Math.round(performance.now() - t0), error: "" };
+  } catch (e) {
+    fsRes = { ok: false, ms: Math.round(performance.now() - t0), error: e.message || String(e) };
+  }
+  state.health.firestore = fsRes;
+
+  let stRes = { ok: false, ms: 0, error: "" };
+  const t1 = performance.now();
+  try {
+    await workerCall({ action: "ping" });
+    stRes = { ok: true, ms: Math.round(performance.now() - t1), error: "" };
+  } catch (e) {
+    stRes = { ok: false, ms: Math.round(performance.now() - t1), error: e.message || String(e) };
+  }
+  state.health.storage = stRes;
+  state.health.auth = { ok: true, ms: 0 };
+  renderHealthList($("healthList"));
+  if (state.view === "settings") renderHealthList($("settingsHealth"));
+  updateTopbarPills();
+}
+
+function updateTopbarPills() {
+  const setPill = (el, val) => {
+    if (!el) return;
+    el.classList.remove("ok", "err", "idle");
+    if (!val) el.classList.add("idle");
+    else el.classList.add(val.ok ? "ok" : "err");
+  };
+  setPill($("pillFirestore"), state.health.firestore);
+  setPill($("pillStorage"), state.health.storage);
+  setPill($("pillAuth"), state.admin ? { ok: true } : null);
+}
+
+function renderHealthList(container) {
+  if (!container) return;
+  const h = state.health;
+  const items = [
+    { name: "Firestore", desc: "Cơ sở dữ liệu tài khoản & vault", val: h.firestore },
+    { name: "Cloudflare R2 Worker", desc: "Ký presigned URL tệp mã hoá", val: h.storage },
+    { name: "Firebase Auth", desc: "Đăng nhập quản trị", val: h.auth || (state.admin ? { ok: true, ms: 0 } : null) }
+  ];
+  container.innerHTML = items.map((it) => {
+    const v = it.val;
+    let cls = "idle", status = "Chưa kiểm tra";
+    if (v) {
+      cls = v.ok ? "ok" : "err";
+      status = v.ok ? ("Hoạt động" + (v.ms ? " · " + v.ms + " ms" : "")) : "Lỗi kết nối";
+    }
+    return '<div class="health-row">' +
+      '<span class="dot ' + cls + '"></span>' +
+      '<div class="health-info"><div class="health-name">' + escapeHtml(it.name) + '</div><div class="health-desc">' + escapeHtml(it.desc) + '</div></div>' +
+      '<div class="health-status ' + cls + '">' + escapeHtml(status) + '</div>' +
+      '</div>';
+  }).join("");
+  updateTopbarPills();
+}
+
+function last7Days() {
+  const arr = [];
+  const now = new Date();
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+    arr.push({
+      date: d,
+      label: String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0"),
+      key: d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate()
+    });
+  }
+  return arr;
+}
+function sameLocalDay(ts, d) {
+  if (!ts) return false;
+  const x = new Date(ts);
+  return x.getFullYear() === d.getFullYear() && x.getMonth() === d.getMonth() && x.getDate() === d.getDate();
+}
+function sparklineSVG(vals) {
+  const max = Math.max(1, ...vals);
+  const W = 84, H = 28, pad = 2;
+  const pts = vals.map((v, i) => {
+    const x = pad + (i / Math.max(1, vals.length - 1)) * (W - pad * 2);
+    const y = H - pad - (v / max) * (H - pad * 2);
+    return x.toFixed(1) + "," + y.toFixed(1);
+  }).join(" ");
+  return '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" fill="none">' +
+    '<polyline points="' + pts + '" stroke="#e8c87a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>' +
+    '</svg>';
+}
+function barChartSVG(days, counts) {
+  const W = 700, H = 210, padL = 34, padR = 16, padT = 18, padB = 28;
+  const max = Math.max(1, ...counts);
+  const innerW = W - padL - padR;
+  const innerH = H - padT - padB;
+  const step = innerW / days.length;
+  const barW = Math.min(46, step * 0.55);
+  let out = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg">';
+  out += '<defs><linearGradient id="goldBar" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0%" stop-color="#e8c87a" stop-opacity="0.95"/>' +
+    '<stop offset="100%" stop-color="#d4af37" stop-opacity="0.35"/>' +
+    '</linearGradient></defs>';
+  const lines = 4;
+  for (let i = 0; i <= lines; i++) {
+    const y = padT + innerH * (i / lines);
+    const val = Math.round(max * (1 - i / lines));
+    out += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>';
+    out += '<text x="' + (padL - 8) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end" font-size="10" fill="#8a8375">' + val + '</text>';
+  }
+  days.forEach((d, i) => {
+    const v = counts[i] || 0;
+    const h = max ? (v / max) * innerH : 0;
+    const x = padL + step * i + (step - barW) / 2;
+    const y = padT + innerH - h;
+    out += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + Math.max(1, h).toFixed(1) + '" rx="5" fill="url(#goldBar)"/>';
+    if (v > 0) {
+      out += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (y - 6).toFixed(1) + '" text-anchor="middle" font-size="11" fill="#e8c87a" font-weight="600">' + v + '</text>';
+    }
+    out += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10.5" fill="#8a8375">' + d.label + '</text>';
+  });
+  out += '</svg>';
+  return out;
+}
+
+function renderDashboard() {
+  const total = state.users.length;
+  const weekAgo = Date.now() - 7 * 24 * 3600 * 1000;
+  const newUsers = state.users.filter((u) => u.created >= weekAgo).length;
+  const vals = Object.values(state.fileStats);
+  const totalFiles = state.storageLoaded ? vals.reduce((s, x) => s + (x.count || 0), 0) : null;
+  const totalSize = state.storageLoaded ? vals.reduce((s, x) => s + (x.totalSize || 0), 0) : null;
+  const days = last7Days();
+  const userPerDay = days.map((d) => state.users.filter((u) => sameLocalDay(u.created, d.date)).length);
+  const spark = sparklineSVG(userPerDay);
+
+  const cards = [
+    { label: "Tổng người dùng", value: total, sub: newUsers + " mới trong 7 ngày", ico: ICONS.users, spark: spark },
+    { label: "Người dùng mới (7 ngày)", value: newUsers, sub: "Trung bình " + (newUsers / 7).toFixed(1) + "/ngày", ico: ICONS.trend, spark: spark },
+    { label: "Tổng tệp trên R2", value: totalFiles === null ? "—" : totalFiles, sub: state.storageLoading ? "Đang quét..." : (state.storageError ? "Lỗi R2" : "Đã đồng bộ"), ico: ICONS.files, spark: "" },
+    { label: "Dung lượng R2", value: totalSize === null ? "—" : fmtBytes(totalSize), sub: "Free tier: 10 GB", ico: ICONS.disk, spark: "" }
+  ];
+  $("statGrid").innerHTML = cards.map((c) => {
+    const sparkHtml = c.spark ? '<div class="spark">' + c.spark + '</div>' : "";
+    return '<div class="card stat">' +
+      '<div class="ico">' + c.ico + '</div>' +
+      '<div class="label">' + escapeHtml(c.label) + '</div>' +
+      '<div class="value">' + escapeHtml(String(c.value)) + '</div>' +
+      '<div class="sub">' + escapeHtml(c.sub) + '</div>' +
+      sparkHtml +
+      '</div>';
+  }).join("");
+  $("userChart").innerHTML = barChartSVG(days, userPerDay);
+  $("chartSub").textContent = "Tổng " + newUsers + " người dùng mới trong 7 ngày qua";
+
+  const recent = state.users.slice(0, 5);
+  $("recentUsers").innerHTML = recent.length
+    ? recent.map((u) => {
+        const name = u.email || ("UID " + shortUid(u.uid));
+        return '<div class="mini-row" data-uid="' + escapeHtml(u.uid) + '">' +
+          '<div class="avatar sm" style="background:' + avatarBg(u.email || u.uid) + '">' + escapeHtml(initials(name)) + '</div>' +
+          '<div class="mini-info"><div class="mini-title">' + escapeHtml(name) + '</div><div class="mini-sub">' + escapeHtml(u.created ? fmtDate(u.created) : "—") + '</div></div>' +
+          '<span class="mini-meta">' + escapeHtml(fmtBytes(u.vaultSize)) + '</span>' +
+          '</div>';
+      }).join("")
+    : '<div class="empty sm">Chưa có người dùng.</div>';
+  $("recentUsers").querySelectorAll("[data-uid]").forEach((el) => {
+    el.addEventListener("click", () => openDrawer(el.dataset.uid));
+  });
+
+  const rlogs = state.logs.slice(0, 5);
+  $("recentLogs").innerHTML = rlogs.length
+    ? rlogs.map((l) =>
+        '<div class="mini-row">' +
+        '<span class="log-badge ' + logClass(l.action) + '">' + escapeHtml(logLabel(l.action)) + '</span>' +
+        '<div class="mini-info"><div class="mini-title">' + escapeHtml(l.target || "—") + '</div><div class="mini-sub">' + escapeHtml(l.detail || "") + '</div></div>' +
+        '<span class="mini-meta">' + escapeHtml(fmtTime(l.ts)) + '</span>' +
+        '</div>'
+      ).join("")
+    : '<div class="empty sm">Chưa có nhật ký.</div>';
+
+  renderHealthList($("healthList"));
+  updateNavCount();
+}
+
+function updateNavCount() {
+  const el = $("navUsersCount");
+  if (el) el.textContent = String(state.users.length);
+}
+
+function renderUsersTable() {
+  const tbody = $("usersTbody");
+  const empty = $("usersEmpty");
+  const banner = $("usersErrorBanner");
+  if (!tbody) return;
+  if (state.usersError) {
+    banner.classList.remove("hidden");
+    banner.innerHTML = "<strong>Không đọc được danh sách người dùng.</strong> " +
+      escapeHtml(state.usersError) + "<br>Mở tab <b>Cài đặt</b> để copy Firestore Rules mới, dán vào Firebase Console → Firestore → Rules → Publish.";
+  } else {
+    banner.classList.add("hidden");
+  }
+  const q = state.search.trim().toLowerCase();
+  const filtered = state.users.filter((u) => {
+    if (q && !((u.email || "").includes(q) || u.uid.toLowerCase().includes(q))) return false;
+    if (state.filter === "withfiles") {
+      const s = state.fileStats[u.uid];
+      return !!(s && s.count > 0);
+    }
+    if (state.filter === "empty") {
+      const s = state.fileStats[u.uid];
+      return !s || s.count === 0;
+    }
+    return true;
+  });
+  $("usersSub").textContent = state.usersError
+    ? "Lỗi tải dữ liệu — kiểm tra Security Rules"
+    : ("Quản lý " + state.users.length + " tài khoản · " + filtered.length + " đang hiển thị");
+  $("usersCountLabel").textContent = filtered.length + "/" + state.users.length;
+
+  if (!filtered.length) {
+    tbody.innerHTML = "";
+    empty.classList.remove("hidden");
+    empty.innerHTML = '<div class="empty-ico">◎</div>' +
+      '<div class="empty-title">Không có người dùng phù hợp</div>' +
+      '<div class="empty-sub">Thử từ khoá khác hoặc tạo người dùng mới.</div>';
+    return;
+  }
+  empty.classList.add("hidden");
+  tbody.innerHTML = filtered.map((u) => {
+    const fs = state.fileStats[u.uid];
+    const fileText = !state.storageLoaded ? "—" : (fs ? (fs.count + " tệp · " + fmtBytes(fs.totalSize)) : "0 tệp");
+    const name = u.email || "Không có email";
+    return '<tr data-uid="' + escapeHtml(u.uid) + '">' +
+      '<td><div class="user-cell">' +
+        '<div class="avatar sm" style="background:' + avatarBg(u.email || u.uid) + '">' + escapeHtml(initials(name)) + '</div>' +
+        '<div><div class="user-email">' + escapeHtml(name) + '</div><div class="user-sub">Tạo ' + escapeHtml(u.created ? fmtDate(u.created) : "—") + '</div></div>' +
+      '</div></td>' +
+      '<td><span class="mono">' + escapeHtml(shortUid(u.uid)) + '</span></td>' +
+      '<td>' + escapeHtml(fmtBytes(u.vaultSize)) + '</td>' +
+      '<td>' + escapeHtml(fileText) + '</td>' +
+      '<td class="td-actions">' +
+        '<button class="btn ghost xs" data-act="detail">Chi tiết</button>' +
+        '<button class="btn danger xs" data-act="delete">Xoá vault</button>' +
+      '</td>' +
+    '</tr>';
+  }).join("");
+}
+
+$("usersTbody").addEventListener("click", (e) => {
+  const tr = e.target.closest("tr[data-uid]");
+  if (!tr) return;
+  const uid = tr.dataset.uid;
+  const btn = e.target.closest("[data-act]");
+  if (btn) {
+    e.stopPropagation();
+    if (btn.dataset.act === "detail") openDrawer(uid);
+    else if (btn.dataset.act === "delete") deleteUserVault(uid);
+    return;
+  }
+  openDrawer(uid);
+});
+
+function renderStorageView() {
+  const banner = $("storageErrorBanner");
+  if (!banner) return;
+  const errs = Object.values(state.fileStats).filter((s) => s.error);
+  if (state.storageError || errs.length) {
+    const msg = state.storageError || errs[0].error;
+    banner.classList.remove("hidden");
+    banner.innerHTML = "<strong>Chưa đọc được R2.</strong> " + escapeHtml(msg) +
+      "<br>Kiểm tra Worker <code>vault-presign</code> đã dán key R2, đã deploy, và CORS bucket <code>vault-files</code> cho đúng domain.";
+  } else {
+    banner.classList.add("hidden");
+  }
+  const vals = Object.values(state.fileStats);
+  const totalFiles = vals.reduce((s, x) => s + (x.count || 0), 0);
+  const totalSize = vals.reduce((s, x) => s + (x.totalSize || 0), 0);
+  const withFiles = vals.filter((x) => x.count > 0).length;
+  $("storageStats").innerHTML =
+    '<div class="card stat"><div class="ico">' + ICONS.folder + '</div><div class="label">Người dùng có tệp</div><div class="value">' + (state.storageLoaded ? withFiles : "—") + '</div><div class="sub">' + escapeHtml(state.storageLoading ? "Đang quét..." : ("trên " + state.users.length + " người dùng")) + '</div></div>' +
+    '<div class="card stat"><div class="ico">' + ICONS.files + '</div><div class="label">Tổng số tệp</div><div class="value">' + (state.storageLoaded ? totalFiles : "—") + '</div><div class="sub">mã hoá AES-256-GCM</div></div>' +
+    '<div class="card stat"><div class="ico">' + ICONS.disk + '</div><div class="label">Tổng dung lượng</div><div class="value">' + (state.storageLoaded ? fmtBytes(totalSize) : "—") + '</div><div class="sub">free tier: 10 GB</div></div>';
+  const hint = $("storageHint");
+  if (state.storageLoaded && totalFiles === 0 && state.users.length > 0) {
+    hint.classList.remove("hidden");
+    hint.innerHTML = "Chưa thấy tệp nào. Tải một tệp từ web chính rồi bấm <b>Quét lại R2</b>.";
+  } else {
+    hint.classList.add("hidden");
+  }
+  const tbody = $("storageTbody");
+  const empty = $("storageEmpty");
+  if (!state.storageLoaded && state.storageLoading) {
+    tbody.innerHTML = '<tr><td colspan="4" class="loading-cell">Đang quét R2…</td></tr>';
+    empty.classList.add("hidden");
+    return;
+  }
+  if (!state.users.length) {
+    tbody.innerHTML = "";
+    empty.classList.remove("hidden");
+    empty.innerHTML = '<div class="empty-ico">◌</div>' +
+      '<div class="empty-title">Chưa có dữ liệu R2</div>' +
+      '<div class="empty-sub">Tạo người dùng và tải tệp từ web chính để thấy tệp tại đây.</div>';
+    return;
+  }
+  empty.classList.add("hidden");
+  tbody.innerHTML = state.users.map((u) => {
+    const fs = state.fileStats[u.uid];
+    const count = fs ? fs.count : 0;
+    const size = fs ? fs.totalSize : 0;
+    const name = u.email || ("UID " + shortUid(u.uid));
+    return '<tr data-uid="' + escapeHtml(u.uid) + '">' +
+      '<td><div class="user-cell">' +
+        '<div class="avatar sm" style="background:' + avatarBg(u.email || u.uid) + '">' + escapeHtml(initials(name)) + '</div>' +
+        '<div><div class="user-email">' + escapeHtml(name) + '</div><div class="user-sub mono">' + escapeHtml(u.uid) + '</div></div>' +
+      '</div></td>' +
+      '<td>' + count + ' tệp</td>' +
+      '<td>' + escapeHtml(fmtBytes(size)) + '</td>' +
+      '<td class="td-actions">' +
+        '<button class="btn ghost xs" data-act="detail">Xem tệp</button>' +
+        '<button class="btn danger xs" data-act="wipefiles"' + (count ? "" : " disabled") + '>Xoá tệp</button>' +
+      '</td>' +
+    '</tr>';
+  }).join("");
+  const ow = $("orphanWrap");
+  ow.classList.add("hidden");
+  ow.innerHTML = "";
+}
+
+$("storageTbody").addEventListener("click", (e) => {
+  const tr = e.target.closest("tr[data-uid]");
+  if (!tr) return;
+  const uid = tr.dataset.uid;
+  const btn = e.target.closest("[data-act]");
+  if (btn) {
+    e.stopPropagation();
+    if (btn.dataset.act === "detail") openDrawer(uid);
+    else if (btn.dataset.act === "wipefiles") wipeUserFiles(uid);
+    return;
+  }
+  openDrawer(uid);
+});
+
+function renderLogsTable() {
+  const tbody = $("logsTbody");
+  const empty = $("logsEmpty");
+  const notice = $("logsNotice");
+  if (!tbody) return;
+  if (state.logsError) {
+    notice.classList.remove("hidden");
+    notice.textContent = state.logsError;
+    notice.className = "banner danger";
+  } else if (state.logsSource === "local") {
+    notice.classList.remove("hidden");
+    notice.textContent = "Đang dùng nhật ký cục bộ (chưa có quyền Firestore admin_logs). Cập nhật Firestore Rules để lưu nhật ký tập trung.";
+    notice.className = "banner";
+  } else {
+    notice.classList.add("hidden");
+  }
+  const f = state.logFilter;
+  const list = state.logs.filter((l) => f === "all" || l.action === f);
+  if (!list.length) {
+    tbody.innerHTML = "";
+    empty.classList.remove("hidden");
+    empty.innerHTML = '<div class="empty-ico">≡</div>' +
+      '<div class="empty-title">Chưa có nhật ký</div>' +
+      '<div class="empty-sub">Các hành động quản trị sẽ xuất hiện tại đây.</div>';
+    return;
+  }
+  empty.classList.add("hidden");
+  tbody.innerHTML = list.map((l) =>
+    '<tr>' +
+      '<td class="nowrap">' + escapeHtml(fmtDate(l.ts)) + '</td>' +
+      '<td><span class="log-badge ' + logClass(l.action) + '">' + escapeHtml(logLabel(l.action)) + '</span></td>' +
+      '<td>' + escapeHtml(l.target || "—") + '</td>' +
+      '<td class="log-detail" title="' + escapeHtml(l.detail || "") + '">' + escapeHtml(l.detail || "") + '</td>' +
+      '<td class="nowrap muted">' + escapeHtml(l.by || "") + '</td>' +
+    '</tr>'
+  ).join("");
+}
+
+function renderSettings() {
+  const si = $("sysInfo");
+  if (si) {
+    si.innerHTML =
+      '<div class="info-item"><span>Project ID</span><strong class="mono">' + escapeHtml(firebaseConfig.projectId) + '</strong></div>' +
+      '<div class="info-item"><span>R2 Bucket</span><strong class="mono">vault-files</strong></div>' +
+      '<div class="info-item"><span>Tài khoản admin</span><strong>' + escapeHtml(state.admin ? state.admin.email : "—") + '</strong></div>' +
+      '<div class="info-item"><span>Danh sách admin</span><strong class="mono">' + escapeHtml(ADMIN_EMAILS.join(", ")) + '</strong></div>';
+  }
+  renderHealthList($("settingsHealth"));
+
+  const emailsList = ADMIN_EMAILS.map((e) => "'" + e + "'").join(", ");
+  const rulesFs =
+"rules_version = '2';\n" +
+"service cloud.firestore {\n" +
+"  match /databases/{database}/documents {\n" +
+"    function isAdmin() {\n" +
+"      return request.auth != null &&\n" +
+"        request.auth.token.email in [" + emailsList + "];\n" +
+"    }\n" +
+"    match /users/{userId} {\n" +
+"      allow read, write: if request.auth != null &&\n" +
+"        (request.auth.uid == userId || isAdmin());\n" +
+"    }\n" +
+"    match /admin_logs/{logId} {\n" +
+"      allow read, write: if isAdmin();\n" +
+"    }\n" +
+"  }\n" +
+"}";
+
+  const rulesR2 =
+"// Cấu hình trong Cloudflare Dashboard → R2 → vault-files → Settings → CORS Policy\n" +
+"[\n" +
+"  {\n" +
+"    \"AllowedOrigins\": [\n" +
+"      \"https://woangyi.github.io\",\n" +
+"      \"https://hoangdz884.github.io\",\n" +
+"      \"http://localhost:8000\"\n" +
+"    ],\n" +
+"    \"AllowedMethods\": [\"GET\", \"PUT\", \"HEAD\", \"DELETE\"],\n" +
+"    \"AllowedHeaders\": [\"*\"],\n" +
+"    \"ExposeHeaders\": [\"ETag\"],\n" +
+"    \"MaxAgeSeconds\": 3000\n" +
+"  }\n" +
+"]\n\n" +
+"// Worker: vault-presign.hoangdz884.workers.dev (đã deploy).";
+
+  $("rulesFirestore").textContent = rulesFs;
+  $("rulesSupabase").textContent = rulesR2;
+
+  const localCount = readLocalLogs().length;
+  $("localInfo").textContent = "Nhật ký local: " + localCount + " dòng · Ngôn ngữ lưu: " + (localStorage.getItem("vault_lang") || "mặc định");
+}
+
+const VIEW_TITLES = {
+  dashboard: "Dashboard",
+  users: "Người dùng",
+  storage: "Lưu trữ & Tệp",
+  logs: "Nhật ký",
+  settings: "Cài đặt"
+};
+function switchView(view) {
+  if (!VIEW_TITLES[view]) return;
+  state.view = view;
+  qsAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
+  qsAll(".view").forEach((v) => v.classList.add("hidden"));
+  const el = $("view-" + view);
+  if (el) el.classList.remove("hidden");
+  $("pageTitle").textContent = VIEW_TITLES[view];
+  if (view === "dashboard") renderDashboard();
+  else if (view === "users") renderUsersTable();
+  else if (view === "storage") renderStorageView();
+  else if (view === "logs") renderLogsTable();
+  else if (view === "settings") renderSettings();
+  closeDrawer();
+  closeMobileSidebar();
+}
+qsAll(".nav-item").forEach((btn) => btn.addEventListener("click", () => switchView(btn.dataset.view)));
+document.addEventListener("click", (e) => {
+  const goto = e.target.closest("[data-goto]");
+  if (goto) switchView(goto.dataset.goto);
+});
+
+document.addEventListener("pointerdown", (e) => {
+  const btn = e.target.closest(".btn");
+  if (!btn || btn.disabled) return;
+  const rect = btn.getBoundingClientRect();
+  const size = Math.min(rect.width, rect.height) * 0.9;
+  const ripple = document.createElement("span");
+  ripple.className = "ripple";
+  ripple.style.width = ripple.style.height = size + "px";
+  ripple.style.left = (e.clientX - rect.left - size / 2) + "px";
+  ripple.style.top = (e.clientY - rect.top - size / 2) + "px";
+  btn.appendChild(ripple);
+  ripple.addEventListener("animationend", () => ripple.remove(), { once: true });
+  setTimeout(() => { if (ripple.parentNode) ripple.remove(); }, 600);
+}, { passive: true });
+
+$("globalSearch").addEventListener("input", () => {
+  state.search = $("globalSearch").value;
+  if (state.search && state.view !== "users") switchView("users");
+  renderUsersTable();
+});
+qsAll(".chip").forEach((chip) => {
+  chip.addEventListener("click", () => {
+    qsAll(".chip").forEach((c) => c.classList.remove("active"));
+    chip.classList.add("active");
+    state.filter = chip.dataset.filter;
+    renderUsersTable();
+  });
+});
+$("logActionFilter").addEventListener("change", () => {
+  state.logFilter = $("logActionFilter").value;
+  renderLogsTable();
+});
+
+function openMobileSidebar() {
+  $("sidebar").classList.add("open");
+  $("backdrop").classList.add("show");
+}
+function closeMobileSidebar() {
+  $("sidebar").classList.remove("open");
+  if (!drawerUid) $("backdrop").classList.remove("show");
+}
+$("menuBtn").addEventListener("click", openMobileSidebar);
+$("backdrop").addEventListener("click", () => {
+  closeMobileSidebar();
+  closeDrawer();
+});
+
+function openDrawer(uid) {
+  const u = state.users.find((x) => x.uid === uid) || { uid, email: "", created: 0, salt: "", vaultSize: 0 };
+  drawerUid = uid;
+  $("drawerAvatar").textContent = initials(u.email || u.uid);
+  $("drawerAvatar").style.background = avatarBg(u.email || u.uid);
+  $("drawerTitle").textContent = u.email || "Không có email";
+  $("drawerSub").textContent = "UID: " + u.uid;
+  $("drawerBody").innerHTML = '<div class="loading-cell">Đang tải chi tiết…</div>';
+  $("userDrawer").classList.add("show");
+  $("backdrop").classList.add("show");
+  if (!state.fileStats[uid]) {
+    listUserFiles(uid).then((r) => {
+      if (r.error) state.fileStats[uid] = { count: 0, totalSize: 0, files: [], error: r.error };
+      else state.fileStats[uid] = {
+        count: r.files.length,
+        totalSize: r.files.reduce((s, x) => s + x.size, 0),
+        files: r.files
+      };
+      if (drawerUid === uid) renderDrawerBody(u);
+    }).catch(() => {
+      state.fileStats[uid] = { count: 0, totalSize: 0, files: [], error: "Lỗi tải tệp." };
+      if (drawerUid === uid) renderDrawerBody(u);
+    });
+  } else {
+    renderDrawerBody(u);
+  }
+}
+function closeDrawer() {
+  drawerUid = null;
+  $("userDrawer").classList.remove("show");
+  if (!$("sidebar").classList.contains("open")) $("backdrop").classList.remove("show");
+}
+$("drawerClose").addEventListener("click", closeDrawer);
+
+function renderDrawerBody(u) {
+  const fs = state.fileStats[u.uid] || { count: 0, totalSize: 0, files: [], error: null };
+  let filesHtml;
+  if (fs.error) {
+    filesHtml = '<div class="banner danger">Không đọc được tệp: ' + escapeHtml(fs.error) + '</div>';
+  } else if (fs.files && fs.files.length) {
+    filesHtml = '<div class="file-list">' + fs.files.map((f) => {
+      const created = f.created_at ? new Date(f.created_at).getTime() : 0;
+      return '<div class="file-row">' +
+        '<div class="file-ico">' + ICONS.file + '</div>' +
+        '<div class="file-info"><div class="file-name">' + escapeHtml(f.name) + '</div>' +
+        '<div class="file-meta">' + escapeHtml(fmtBytes(f.size)) + (created ? " · " + escapeHtml(fmtDate(created)) : "") + '</div></div>' +
+        '<div class="file-actions">' +
+          '<button class="icon-btn sm" data-file-dl="' + escapeHtml(f.name) + '" title="Tải bản mã hoá">↓</button>' +
+          '<button class="icon-btn sm danger" data-file-del="' + escapeHtml(f.name) + '" title="Xoá tệp">✕</button>' +
+        '</div>' +
+      '</div>';
+    }).join("") + '</div>';
+  } else {
+    filesHtml = '<div class="empty sm">Không có tệp trên R2.</div>';
+  }
+  const emailAction = u.email
+    ? '<button class="btn ghost sm" id="drawerResetEmail">Gửi email reset</button>'
+    : '<input class="input sm" id="drawerEmailManual" placeholder="Nhập email để gửi reset…">' +
+      '<button class="btn ghost sm" id="drawerResetManual">Gửi reset</button>';
+  $("drawerBody").innerHTML =
+    '<div class="drawer-section">' +
+      '<div class="section-title">Thông tin vault</div>' +
+      '<div class="info-grid">' +
+        '<div class="info-item"><span>Ngày tạo</span><strong>' + escapeHtml(u.created ? fmtDate(u.created) : "—") + '</strong></div>' +
+        '<div class="info-item"><span>Kích thước vault</span><strong>' + escapeHtml(fmtBytes(u.vaultSize)) + '</strong></div>' +
+        '<div class="info-item"><span>Salt</span><strong class="mono">' + escapeHtml(u.salt ? u.salt.slice(0, 10) + "…" : "—") + '</strong></div>' +
+        '<div class="info-item"><span>UID</span><strong class="mono" style="word-break:break-all;">' + escapeHtml(u.uid) + '</strong></div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="drawer-section">' +
+      '<div class="section-title">Tệp trên R2 (' + fs.count + ' · ' + escapeHtml(fmtBytes(fs.totalSize)) + ')</div>' +
+      filesHtml +
+    '</div>' +
+    '<div class="drawer-section">' +
+      '<div class="section-title">Hành động</div>' +
+      '<div class="drawer-actions">' +
+        '<button class="btn ghost sm" id="drawerCopyUid">Copy UID</button>' +
+        emailAction +
+        '<button class="btn danger sm" id="drawerDeleteVault">Xoá dữ liệu vault</button>' +
+      '</div>' +
+      '<p class="hint">Lưu ý: tệp trên R2 đã mã hoá AES-256-GCM; admin không thể giải mã nội dung. Chỉ chủ tài khoản mới đọc được qua web chính.</p>' +
+    '</div>';
+  const copyUid = $("drawerCopyUid");
+  if (copyUid) copyUid.addEventListener("click", () => copyText(u.uid).then((ok) => toast(ok ? "Đã copy UID." : "Không copy được.", ok ? "ok" : "err")));
+  const resetBtn = $("drawerResetEmail");
+  if (resetBtn) resetBtn.addEventListener("click", () => sendResetEmail(u.email));
+  const resetManual = $("drawerResetManual");
+  if (resetManual) resetManual.addEventListener("click", () => {
+    const em = ($("drawerEmailManual").value || "").trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { toast("Email không hợp lệ.", "err"); return; }
+    sendResetEmail(em);
+  });
+  const delBtn = $("drawerDeleteVault");
+  if (delBtn) delBtn.addEventListener("click", () => deleteUserVault(u.uid));
+  $("drawerBody").querySelectorAll("[data-file-del]").forEach((btn) => {
+    btn.addEventListener("click", () => deleteSingleFile(u.uid, btn.dataset.fileDel));
+  });
+  $("drawerBody").querySelectorAll("[data-file-dl]").forEach((btn) => {
+    btn.addEventListener("click", () => downloadCipherFile(u.uid, btn.dataset.fileDl));
+  });
+}
+
+function bufToB64(buf) {
+  const bytes = new Uint8Array(buf);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+async function deriveKey(password, salt) {
+  const enc = new TextEncoder();
+  const keyMat = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt, iterations: 150000, hash: "SHA-256" },
+    keyMat, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
+  );
+}
+async function encryptJson(key, obj) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const enc = new TextEncoder();
+  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, enc.encode(JSON.stringify(obj)));
+  return { iv: bufToB64(iv), ct: bufToB64(ct) };
+}
+
+async function createUserAccount(email, password) {
+  email = String(email || "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Email không hợp lệ.");
+  if (!password || password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+    throw new Error("Mật khẩu tối thiểu 8 ký tự, gồm chữ và số.");
+  }
+  try { await secondaryAuth.signOut(); } catch {}
+  const cred = await secondaryAuth.createUserWithEmailAndPassword(email, password);
+  const uid = cred.user.uid;
+  try {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const key = await deriveKey(password, salt);
+    const emptyVault = await encryptJson(key, { accounts: [], credentials: [], files: [] });
+    await secondaryDb.collection("users").doc(uid).set({
+      salt: bufToB64(salt),
+      vault: emptyVault,
+      created: Date.now(),
+      email: email
+    });
+  } catch (e) {
+    try { await cred.user.delete(); } catch {}
+    throw e;
+  } finally {
+    try { await secondaryAuth.signOut(); } catch {}
+  }
+  return { uid, email, password };
+}
+
+async function deleteUserVault(uid) {
+  const u = state.users.find((x) => x.uid === uid);
+  const name = (u && u.email) ? u.email : uid;
+  const ok = await confirmDialog({
+    title: "Xoá dữ liệu vault",
+    message: 'Xoá toàn bộ dữ liệu vault của "' + name + '" (Firestore + tệp trên R2)? Tài khoản đăng nhập Firebase vẫn tồn tại nhưng sẽ không còn dữ liệu. Không thể hoàn tác.',
+    danger: true,
+    okText: "Xoá vault"
+  });
+  if (!ok) return;
+  try {
+    const r = await listUserFiles(uid);
+    if (r.error) throw new Error(r.error);
+    for (const f of r.files) {
+      const signed = await workerCall({ action: "delete", ownerUid: uid, key: f.name });
+      await fetch(signed.url, { method: "DELETE" });
+    }
+    await db.collection("users").doc(uid).delete();
+    state.users = state.users.filter((x) => x.uid !== uid);
+    delete state.fileStats[uid];
+    addLog("delete_vault", name, "UID: " + uid);
+    toast("Đã xoá dữ liệu vault.", "ok");
+    closeDrawer();
+    renderAll();
+  } catch (e) {
+    toast("Lỗi xoá vault: " + (e.message || e), "err");
+  }
+}
+
+async function wipeUserFiles(uid) {
+  const u = state.users.find((x) => x.uid === uid);
+  const name = (u && u.email) ? u.email : uid;
+  const ok = await confirmDialog({
+    title: "Xoá tệp trên R2",
+    message: 'Xoá toàn bộ tệp mã hoá của "' + name + '"? Không thể hoàn tác.',
+    danger: true,
+    okText: "Xoá tệp"
+  });
+  if (!ok) return;
+  try {
+    const r = await listUserFiles(uid);
+    if (r.error) throw new Error(r.error);
+    for (const f of r.files) {
+      const signed = await workerCall({ action: "delete", ownerUid: uid, key: f.name });
+      await fetch(signed.url, { method: "DELETE" });
+    }
+    state.fileStats[uid] = { count: 0, totalSize: 0, files: [] };
+    addLog("delete_file", name, "Đã xoá " + r.files.length + " tệp · UID: " + uid);
+    toast("Đã xoá tệp.", "ok");
+    renderAll();
+    if (drawerUid === uid && u) renderDrawerBody(u);
+  } catch (e) {
+    toast("Lỗi xoá tệp: " + (e.message || e), "err");
+  }
+}
+
+async function deleteSingleFile(uid, name) {
+  const ok = await confirmDialog({
+    title: "Xoá tệp",
+    message: 'Xoá tệp "' + name + '" khỏi R2? Tệp đã mã hoá sẽ mất vĩnh viễn.',
+    danger: true,
+    okText: "Xoá"
+  });
+  if (!ok) return;
+  try {
+    const signed = await workerCall({ action: "delete", ownerUid: uid, key: name });
+    const res = await fetch(signed.url, { method: "DELETE" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const fs = state.fileStats[uid] || { count: 0, totalSize: 0, files: [] };
+    fs.files = (fs.files || []).filter((f) => f.name !== name);
+    fs.count = fs.files.length;
+    fs.totalSize = fs.files.reduce((s, x) => s + x.size, 0);
+    state.fileStats[uid] = fs;
+    const u = state.users.find((x) => x.uid === uid);
+    addLog("delete_file", u && u.email ? u.email : uid, "Xoá tệp " + name);
+    toast("Đã xoá tệp.", "ok");
+    renderAll();
+    if (drawerUid === uid && u) renderDrawerBody(u);
+  } catch (e) {
+    toast("Lỗi xoá tệp: " + (e.message || e), "err");
+  }
+}
+
+async function downloadCipherFile(uid, name) {
+  try {
+    const signed = await workerCall({ action: "download", ownerUid: uid, key: name });
+    const res = await fetch(signed.url);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = name + ".enc";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    toast("Đã tải bản mã hoá.", "ok");
+  } catch (e) {
+    toast("Không tải được: " + (e.message || e), "err");
+  }
+}
+
+async function sendResetEmail(email) {
+  if (!email) return;
+  const ok = await confirmDialog({
+    title: "Gửi email đặt lại mật khẩu",
+    message: 'Gửi email đặt lại mật khẩu tới ' + email + '? LƯU Ý: nếu người dùng đổi mật khẩu Firebase, vault hiện tại sẽ KHÔNG giải mã được nữa (khoá mã hoá sinh từ mật khẩu cũ). Hãy xoá dữ liệu vault trước nếu muốn họ bắt đầu lại từ đầu.',
+    danger: true,
+    okText: "Gửi email"
+  });
+  if (!ok) return;
+  try {
+    await auth.sendPasswordResetEmail(email);
+    addLog("reset_password", email, "Đã gửi email đặt lại mật khẩu");
+    toast("Đã gửi email đặt lại mật khẩu.", "ok");
+  } catch (e) {
+    toast("Lỗi gửi email: " + (e.message || e), "err");
+  }
+}
+
+function exportUsersCSV() {
+  const rows = [["uid", "email", "created_iso", "created_ts", "vault_size_bytes", "salt"]];
+  state.users.forEach((u) => {
+    rows.push([u.uid, u.email, u.created ? new Date(u.created).toISOString() : "", u.created, u.vaultSize, u.salt]);
+  });
+  const csv = rows.map((r) => r.map((v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"').join(",")).join("\n");
+  downloadText("vault-users-" + new Date().toISOString().slice(0, 10) + ".csv", csv, "text/csv;charset=utf-8;");
+  addLog("export_users", "users", state.users.length + " dòng");
+  toast("Đã xuất CSV.", "ok");
+}
+
+function renderAll() {
+  renderDashboard();
+  renderUsersTable();
+  renderStorageView();
+  renderLogsTable();
+  if (state.view === "settings") renderSettings();
+  updateNavCount();
+}
+
+function parseBulkLines(text) {
+  return String(text || "").split(/\r?\n/).map((s) => s.trim()).filter(Boolean).map((line) => {
+    const parts = line.split(/[,;\t]+/).map((s) => s.trim());
+    return { email: parts[0] || "", password: parts[1] || "" };
+  });
+}
+$("bulkBtn").addEventListener("click", async () => {
+  const entries = parseBulkLines($("bulkInput").value);
+  if (!entries.length) { toast("Nhập ít nhất 1 dòng: email,mật khẩu", "err"); return; }
+  $("bulkBtn").disabled = true;
+  $("bulkResult").innerHTML = "";
+  $("bulkStatus").textContent = "Đang tạo 0/" + entries.length + "...";
+  const results = [];
+  for (let i = 0; i < entries.length; i++) {
+    const { email, password } = entries[i];
+    $("bulkStatus").textContent = "Đang tạo " + (i + 1) + "/" + entries.length + "...";
+    try {
+      const res = await createUserAccount(email, password);
+      results.push({ ok: true, email: res.email, uid: res.uid });
+    } catch (e) {
+      results.push({ ok: false, email: email || "(trống)", error: e.message || String(e) });
+    }
+  }
+  $("bulkBtn").disabled = false;
+  const okCount = results.filter((r) => r.ok).length;
+  $("bulkStatus").textContent = "Hoàn tất: " + okCount + "/" + entries.length + " thành công.";
+  $("bulkResult").innerHTML = results.map((r) =>
+    r.ok
+      ? '<div class="bulk-line ok">✓ ' + escapeHtml(r.email) + ' · UID ' + escapeHtml(shortUid(r.uid)) + '</div>'
+      : '<div class="bulk-line err">✕ ' + escapeHtml(r.email) + ' · ' + escapeHtml(r.error) + '</div>'
+  ).join("");
+  if (okCount) {
+    addLog("bulk_create", "hàng loạt", okCount + "/" + entries.length + " tài khoản");
+    await loadUsers();
+    renderAll();
+  }
+  toast("Đã tạo " + okCount + "/" + entries.length + " tài khoản.", okCount ? "ok" : "err");
+});
+
+function openCreateModal() {
+  $("createEmail").value = "";
+  $("createPass").value = "";
+  $("createMsg").textContent = "";
+  $("createMsg").className = "modal-msg";
+  $("createResult").classList.add("hidden");
+  $("createResult").innerHTML = "";
+  $("createOverlay").classList.add("show");
+  setTimeout(() => $("createEmail").focus(), 80);
+}
+function closeCreateModal() { $("createOverlay").classList.remove("show"); }
+$("openCreateBtn").addEventListener("click", openCreateModal);
+$("createClose").addEventListener("click", closeCreateModal);
+$("createCancel").addEventListener("click", closeCreateModal);
+$("createOverlay").addEventListener("click", (e) => { if (e.target === $("createOverlay")) closeCreateModal(); });
+$("genPassBtn").addEventListener("click", () => {
+  $("createPass").value = genPassword(16);
+  toast("Đã tạo mật khẩu tạm.", "info");
+});
+$("copyPassBtn").addEventListener("click", () => {
+  if (!$("createPass").value) { toast("Chưa có mật khẩu.", "err"); return; }
+  copyText($("createPass").value).then((ok) => toast(ok ? "Đã copy mật khẩu." : "Không copy được.", ok ? "ok" : "err"));
+});
+$("createSubmit").addEventListener("click", async () => {
+  $("createMsg").textContent = "";
+  $("createMsg").className = "modal-msg";
+  const email = $("createEmail").value.trim();
+  const pass = $("createPass").value;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $("createMsg").textContent = "Email không hợp lệ."; return; }
+  if (!pass || pass.length < 8 || !/[A-Za-z]/.test(pass) || !/\d/.test(pass)) {
+    $("createMsg").textContent = "Mật khẩu tối thiểu 8 ký tự, gồm chữ và số."; return;
+  }
+  $("createSubmit").disabled = true;
+  $("createSubmit").textContent = "Đang tạo...";
+  try {
+    const res = await createUserAccount(email, pass);
+    $("createResult").classList.remove("hidden");
+    $("createResult").innerHTML =
+      '<div class="result-title">Tạo tài khoản thành công</div>' +
+      '<div class="result-row"><span>Email</span><strong class="mono">' + escapeHtml(res.email) + '</strong><button class="icon-btn sm" data-copy="' + escapeHtml(res.email) + '" title="Copy">⧉</button></div>' +
+      '<div class="result-row"><span>Mật khẩu tạm</span><strong class="mono">' + escapeHtml(res.password) + '</strong><button class="icon-btn sm" data-copy="' + escapeHtml(res.password) + '" title="Copy">⧉</button></div>' +
+      '<div class="result-row"><span>UID</span><strong class="mono">' + escapeHtml(res.uid) + '</strong><button class="icon-btn sm" data-copy="' + escapeHtml(res.uid) + '" title="Copy">⧉</button></div>' +
+      '<div class="result-note">Hãy gửi thông tin này cho người dùng. Họ nên đổi mật khẩu ngay sau khi đăng nhập lần đầu.</div>';
+    $("createResult").querySelectorAll("[data-copy]").forEach((b) => {
+      b.addEventListener("click", () => copyText(b.dataset.copy).then((ok) => toast(ok ? "Đã copy." : "Không copy được.", ok ? "ok" : "err")));
+    });
+    addLog("create_user", res.email, "UID: " + res.uid);
+    $("createEmail").value = "";
+    $("createPass").value = "";
+    await loadUsers();
+    renderAll();
+    toast("Đã tạo tài khoản.", "ok");
+  } catch (e) {
+    let msg = e.message || String(e);
+    if (e.code === "auth/email-already-in-use") msg = "Email đã tồn tại trong Firebase Auth.";
+    if (e.code === "auth/invalid-email") msg = "Email không hợp lệ.";
+    if (e.code === "auth/weak-password") msg = "Mật khẩu quá yếu.";
+    $("createMsg").textContent = msg;
+  } finally {
+    $("createSubmit").disabled = false;
+    $("createSubmit").textContent = "Tạo tài khoản";
+  }
+});
+
+$("clearLogsBtn").addEventListener("click", async () => {
+  const ok = await confirmDialog({
+    title: "Xoá nhật ký",
+    message: "Xoá toàn bộ nhật ký hiển thị? Hành động này không thể hoàn tác.",
+    danger: true,
+    okText: "Xoá nhật ký"
+  });
+  if (!ok) return;
+  try {
+    const fsLogs = state.logs.filter((l) => l._source === "firestore" && l.id);
+    for (let i = 0; i < fsLogs.length; i += 400) {
+      const batch = db.batch();
+      fsLogs.slice(i, i + 400).forEach((l) => batch.delete(db.collection("admin_logs").doc(l.id)));
+      await batch.commit();
+    }
+  } catch (e) {
+    toast("Không xoá được log Firestore: " + (e.message || e), "err");
+  }
+  try { localStorage.removeItem(LOCAL_LOGS_KEY); } catch {}
+  state.logs = [];
+  addLog("clear_logs", "admin_logs", "Đã xoá nhật ký");
+  renderLogsTable();
+  renderDashboard();
+  toast("Đã xoá nhật ký.", "ok");
+});
+
+$("healthRefreshBtn").addEventListener("click", () => runHealthCheck(false));
+$("settingsHealthRefresh").addEventListener("click", () => runHealthCheck(false));
+$("copyRulesFirestore").addEventListener("click", () => {
+  copyText($("rulesFirestore").textContent).then((ok) => toast(ok ? "Đã copy Firestore Rules." : "Không copy được.", ok ? "ok" : "err"));
+});
+$("copyRulesSupabase").addEventListener("click", () => {
+  copyText($("rulesSupabase").textContent).then((ok) => toast(ok ? "Đã copy R2 CORS." : "Không copy được.", ok ? "ok" : "err"));
+});
+$("clearLocalBtn").addEventListener("click", async () => {
+  const ok = await confirmDialog({
+    title: "Xoá dữ liệu cục bộ",
+    message: "Xoá nhật ký fallback và cache trên trình duyệt này? Dữ liệu Firestore/R2 không bị ảnh hưởng.",
+    danger: true,
+    okText: "Xoá"
+  });
+  if (!ok) return;
+  try {
+    localStorage.removeItem(LOCAL_LOGS_KEY);
+    localStorage.removeItem("vault_settings");
+    localStorage.removeItem("vault_lang");
+  } catch {}
+  renderSettings();
+  toast("Đã xoá dữ liệu cục bộ.", "ok");
+});
+
+async function refreshAll() {
+  toast("Đang tải lại dữ liệu...", "info");
+  await Promise.all([loadUsers(), loadLogs()]);
+  renderAll();
+  await loadStorageStats();
+  renderAll();
+  await runHealthCheck(true);
+}
+$("refreshBtn").addEventListener("click", refreshAll);
+$("refreshUsersBtn").addEventListener("click", async () => {
+  await loadUsers();
+  renderAll();
+  toast("Đã tải lại danh sách người dùng.", "ok");
+});
+$("refreshLogsBtn").addEventListener("click", async () => {
+  await loadLogs();
+  renderLogsTable();
+  renderDashboard();
+  toast("Đã tải lại nhật ký.", "ok");
+});
+$("refreshStorageBtn").addEventListener("click", async () => {
+  await loadStorageStats();
+  renderAll();
+  toast("Đã quét lại R2.", "ok");
+});
+$("exportUsersBtn").addEventListener("click", exportUsersCSV);
+
+function showLogin(msg) {
+  $("app").classList.add("hidden");
+  $("loginView").classList.remove("hidden");
+  $("loginMsg").textContent = msg || "";
+  $("loginPass").value = "";
+  $("loginBtn").disabled = false;
+  $("loginBtn").textContent = "Đăng nhập";
+  $("globalSearch").value = "";
+  state.search = "";
+  closeDrawer();
+  closeMobileSidebar();
+}
+function showApp() {
+  $("loginView").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  const email = state.admin ? state.admin.email : "";
+  $("adminEmailLabel").textContent = email;
+  $("adminAvatar").textContent = initials(email);
+  $("adminAvatar").style.background = avatarBg(email);
+  $("topAvatar").textContent = initials(email);
+  $("topAvatar").style.background = avatarBg(email);
+  $("globalSearch").value = "";
+  state.search = "";
+  switchView("dashboard");
+}
+async function loadAll() {
+  await Promise.all([loadUsers(), loadLogs()]);
+  renderAll();
+  await loadStorageStats();
+  renderAll();
+  await runHealthCheck(true);
+}
+
+$("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("loginMsg").textContent = "";
+  const email = $("loginEmail").value.trim();
+  const pass = $("loginPass").value;
+  if (!email || !pass) { $("loginMsg").textContent = "Nhập email và mật khẩu."; return; }
+  $("loginBtn").disabled = true;
+  $("loginBtn").textContent = "Đang đăng nhập...";
+  try {
+    await auth.signInWithEmailAndPassword(email, pass);
+  } catch (err) {
+    $("loginMsg").textContent = "Sai email hoặc mật khẩu.";
+    $("loginBtn").disabled = false;
+    $("loginBtn").textContent = "Đăng nhập";
+  }
+});
+$("logoutBtn").addEventListener("click", async () => { await auth.signOut(); });
+
+let pendingLoginMsg = "";
+auth.onAuthStateChanged(async (user) => {
+  if (!user) {
+    showLogin(pendingLoginMsg);
+    pendingLoginMsg = "";
+    return;
+  }
+  const email = (user.email || "").toLowerCase();
+  const allowed = ADMIN_EMAILS.map((e) => e.toLowerCase()).includes(email);
+  if (!allowed) {
+    pendingLoginMsg = "Email này không có quyền truy cập trang quản trị.";
+    await auth.signOut();
+    return;
+  }
+  state.admin = { uid: user.uid, email: email };
+  showApp();
+  await loadAll();
+});
+
+$("app").classList.add("hidden");
+updateTopbarPills();
+</script>
+</body>
+</html>
